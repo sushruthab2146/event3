@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EventFlow — Automated Event Management Studio</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">EF</div>
+        <div>
+          <div class="brand-name">EventFlow</div>
+          <div class="brand-sub">Event & Vendor Studio</div>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <button class="nav-btn active" data-view="dashboard">
+          <span class="nav-dot"></span> Dashboard
+        </button>
+        <button class="nav-btn" data-view="events">
+          <span class="nav-dot"></span> Events &amp; Planner
+        </button>
+        <button class="nav-btn" data-view="marketplace">
+          <span class="nav-dot"></span> Venues &amp; Vendors
+        </button>
+        <button class="nav-btn" data-view="reminders">
+          <span class="nav-dot"></span> Reminders <span class="badge-pill" id="nav-reminder-count">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-card">
+          <div class="mini-card-title">Smart Automation</div>
+          <p>Auto-schedules tasks, day-of timelines, and reminders tailored to Wedding, Corporate, Birthday &amp; Cultural events.</p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu">☰</button>
+          <div>
+            <h1 id="page-title">Dashboard</h1>
+            <p class="subtitle" id="page-subtitle">Unified control center for events, schedules, venues, vendors &amp; guests</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="open-create-event-btn">+ New Event</button>
+        </div>
+      </header>
+
+      <main class="content" id="main-content">
+        <!-- Rendered dynamically by app.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Event Modal -->
+  <div class="modal-backdrop hidden" id="event-modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+      <div class="modal-header">
+        <h2 id="event-modal-title">Create New Event</h2>
+        <button class="icon-btn" id="close-event-modal">&times;</button>
+      </div>
+      <form id="create-event-form" class="form-grid">
+        <div class="form-group full">
+          <label for="ev-title">Event Title *</label>
+          <input id="ev-title" name="title" type="text" required placeholder="e.g., Priya & Arjun Reception" />
+        </div>
+        <div class="form-group">
+          <label for="ev-type">Event Type *</label>
+          <select id="ev-type" name="event_type" required>
+            <option value="Wedding">Wedding</option>
+            <option value="Corporate">Corporate</option>
+            <option value="Birthday">Birthday</option>
+            <option value="Cultural">Cultural</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="ev-date">Event Date *</label>
+          <input id="ev-date" name="event_date" type="date" required />
+        </div>
+        <div class="form-group">
+          <label for="ev-start">Start Time</label>
+          <input id="ev-start" name="start_time" type="time" value="10:00" />
+        </div>
+        <div class="form-group">
+          <label for="ev-end">End Time</label>
+          <input id="ev-end" name="end_time" type="time" value="22:00" />
+        </div>
+        <div class="form-group">
+          <label for="ev-budget">Budget ($)</label>
+          <input id="ev-budget" name="budget" type="number" min="0" step="100" value="10000" />
+        </div>
+        <div class="form-group">
+          <label for="ev-guests">Expected Guests</label>
+          <input id="ev-guests" name="expected_guests" type="number" min="1" value="120" />
+        </div>
+        <div class="form-group full">
+          <label for="ev-organizer">Organizer Name</label>
+          <input id="ev-organizer" name="organizer" type="text" placeholder="Lead Organizer" value="Event Coordinator" />
+        </div>
+        <div class="form-group full">
+          <label for="ev-desc">Description &amp; Notes</label>
+          <textarea id="ev-desc" name="description" rows="2" placeholder="Theme, key goals, special requirements..."></textarea>
+        </div>
+        <div class="form-group full checkbox-row">
+          <input id="ev-auto" name="autoGenerate" type="checkbox" checked />
+          <label for="ev-auto">Auto-generate tailored tasks, day-of schedule &amp; reminders for this event type</label>
+        </div>
+        <div class="modal-actions full">
+          <button type="button" class="btn btn-ghost" id="cancel-event-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Book Modal (from Venues & Vendors Directory) -->
+  <div class="modal-backdrop hidden" id="book-modal-backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="book-modal-title">
+      <div class="modal-header">
+        <h2 id="book-modal-title">Book Resource to Event</h2>
+        <button class="icon-btn" id="close-book-modal">&times;</button>
+      </div>
+      <form id="book-resource-form" class="form-grid">
+        <input type="hidden" id="bk-resource-type" />
+        <input type="hidden" id="bk-resource-id" />
+        <div class="form-group full">
+          <div class="resource-preview" id="bk-resource-preview"></div>
+        </div>
+        <div class="form-group full">
+          <label for="bk-event-id">Select Event *</label>
+          <select id="bk-event-id" required></select>
+        </div>
+        <div class="form-group">
+          <label for="bk-cost">Agreed Cost ($)</label>
+          <input id="bk-cost" type="number" min="0" step="50" required />
+        </div>
+        <div class="form-group">
+          <label for="bk-status">Booking Status</label>
+          <select id="bk-status">
+            <option value="Confirmed">Confirmed</option>
+            <option value="Pending">Pending</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label for="bk-notes">Booking Notes</label>
+          <input id="bk-notes" type="text" placeholder="Package details, setup time..." />
+        </div>
+        <div class="modal-actions full">
+          <button type="button" class="btn btn-ghost" id="cancel-book-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Booking</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
